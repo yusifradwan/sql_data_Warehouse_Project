@@ -1,229 +1,129 @@
+
 -- ============================================================
--- Stored Procedure: Load_Bronze
+-- Script: Create Bronze Layer Tables
 -- Description:
---   Loads raw data from CRM and ERP source CSV files
---   into the Bronze Layer tables.
+--   Drops existing Bronze Layer tables if they exist,
+--   then recreates them with the required structure.
 --
--- Process:
---   1. Truncate existing table data.
---   2. Bulk insert data from CSV files.
---   3. Measure and print individual table load duration.
---   4. Display total Bronze Layer loading duration.
---   5. Handle errors using TRY...CATCH.
+-- Source Systems:
+--   1. CRM
+--   2. ERP
 -- ============================================================
 
 
-
-CREATE OR ALTER PROCEDURE bronze.Load_Bronze
-AS
-BEGIN
-    DECLARE
-        @Start_time DATETIME,
-        @End_Time DATETIME,
-        @Batch_start_time DATETIME,
-        @Batch_end_time DATETIME;
-
-    BEGIN TRY
-
-        SET @Batch_start_time = GETDATE();
-
-        PRINT('===================================');
-        PRINT('Bronze Layer Loading');
-        PRINT('===================================');
-        PRINT('-----------------------------------');
-        PRINT('Bronze CRM Loading');
-        PRINT('-----------------------------------');
-
-        SET @Start_time = GETDATE();
-
-        PRINT('>> Truncate Table : bronze.crm_cust_info');
-
-        TRUNCATE TABLE bronze.crm_cust_info;
-
-        PRINT('Insert Data Into : bronze.crm_cust_info');
-
-        BULK INSERT bronze.crm_cust_info
-        FROM 'C:\Users\LOQ\Downloads\sql-data-warehouse-project (1)\sql-data-warehouse-project\datasets\source_crm\cust_info.csv'
-        WITH (
-            FirstRow = 2,
-            FIELDTERMINATOR = ',',
-            TABLOCK
-        );
-
-        SET @End_Time = GETDATE();
-
-        PRINT 'Load Duration : ' +
-            CAST(DATEDIFF(SECOND, @Start_time, @End_Time) AS NVARCHAR) +
-            ' Second';
-
-        PRINT('-------------------------------');
-
-
-        SET @Start_time = GETDATE();
-
-        PRINT('>> Truncate Table : bronze.crm_prd_info');
-
-        TRUNCATE TABLE [bronze].[crm_prd_info];
-
-        PRINT('Insert Data Into : bronze.crm_prd_info');
-
-        BULK INSERT [bronze].[crm_prd_info]
-        FROM 'C:\Users\LOQ\Downloads\sql-data-warehouse-project (1)\sql-data-warehouse-project\datasets\source_crm\prd_info.csv'
-        WITH (
-            FirstRow = 2,
-            FIELDTERMINATOR = ',',
-            TABLOCK
-        );
-
-        SET @End_Time = GETDATE();
-
-        PRINT 'Load Duration ; ' +
-            CAST(DATEDIFF(SECOND, @Start_time, @End_Time) AS NVARCHAR) +
-            ' Second';
-
-        PRINT('-------------------------------');
-
-
-        SET @Start_time = GETDATE();
-
-        PRINT('>> Truncate Table : bronze.crm_sales_details');
-
-        TRUNCATE TABLE bronze.crm_sales_details;
-
-        PRINT('Insert Data Into : bronze.crm_sales_details');
-
-        BULK INSERT bronze.crm_sales_details
-        FROM 'C:\Users\LOQ\Downloads\sql-data-warehouse-project (1)\sql-data-warehouse-project\datasets\source_crm\sales_details.csv'
-        WITH (
-            FirstRow = 2,
-            FIELDTERMINATOR = ',',
-            TABLOCK
-        );
-
-        SET @End_Time = GETDATE();
-
-        PRINT 'Load Duration : ' +
-            CAST(DATEDIFF(SECOND, @Start_time, @End_Time) AS NVARCHAR) +
-            ' Second';
-
-        PRINT('-------------------------------');
-
-
-        PRINT('===================================');
-        PRINT('Bronze Layer Loading');
-        PRINT('===================================');
-        PRINT('-----------------------------------');
-        PRINT('Bronze ERP Loading');
-        PRINT('-----------------------------------');
-
-
-        SET @Start_time = GETDATE();
-
-        PRINT('>> Truncate Table : bronze.erp_CUST_AZ12');
-
-        TRUNCATE TABLE [bronze].[erp_CUST_AZ12];
-
-        PRINT('Insert Data Into : bronze.erp_CUST_AZ12');
-
-        BULK INSERT [bronze].[erp_CUST_AZ12]
-        FROM 'C:\Users\LOQ\Downloads\sql-data-warehouse-project (1)\sql-data-warehouse-project\datasets\source_erp\CUST_AZ12.csv'
-        WITH (
-            FirstRow = 2,
-            FIELDTERMINATOR = ',',
-            TABLOCK
-        );
-
-        SET @End_Time = GETDATE();
-
-        PRINT 'Load Duration : ' +
-            CAST(DATEDIFF(SECOND, @Start_time, @End_Time) AS NVARCHAR) +
-            ' Second';
-
-        PRINT('-------------------------------');
-
-
-        SET @Start_time = GETDATE();
-
-        PRINT('>> Truncate Table : bronze.erp_LOC_A101');
-
-        TRUNCATE TABLE [bronze].[erp_LOC_A101];
-
-        PRINT('Insert Data Into : bronze.erp_LOC_A101');
-
-        BULK INSERT [bronze].[erp_LOC_A101]
-        FROM 'C:\Users\LOQ\Downloads\sql-data-warehouse-project (1)\sql-data-warehouse-project\datasets\source_erp\LOC_A101.csv'
-        WITH (
-            FirstRow = 2,
-            FIELDTERMINATOR = ',',
-            TABLOCK
-        );
-
-        SET @End_Time = GETDATE();
-
-        PRINT 'Load Duration : ' +
-            CAST(DATEDIFF(SECOND, @Start_time, @End_Time) AS NVARCHAR) +
-            ' Second';
-
-        PRINT('-------------------------------');
-
-
-        SET @Start_time = GETDATE();
-
-        PRINT('>> Truncate Table : bronze.erp_PX_CAT_G1V2');
-
-        TRUNCATE TABLE [bronze].[erp_PX_CAT_G1V2];
-
-        PRINT('Insert Data Into : bronze.erp_PX_CAT_G1V2');
-
-        BULK INSERT [bronze].[erp_PX_CAT_G1V2]
-        FROM 'C:\Users\LOQ\Downloads\sql-data-warehouse-project (1)\sql-data-warehouse-project\datasets\source_erp\PX_CAT_G1V2.csv'
-        WITH (
-            FirstRow = 2,
-            FIELDTERMINATOR = ',',
-            TABLOCK
-        );
-
-        SET @End_Time = GETDATE();
-
-        PRINT 'Load Duration : ' +
-            CAST(DATEDIFF(SECOND, @Start_time, @End_Time) AS NVARCHAR) +
-            ' Second';
-
-        PRINT('-------------------------------');
-
-
-        SET @Batch_end_time = GETDATE();
-
-        PRINT '================================';
-
-        PRINT 'Loading Bronze Layer Is Completed';
-
-        PRINT 'Total Load Duration : ' +
-            CAST(DATEDIFF(SECOND, @Batch_start_time, @Batch_end_time) AS NVARCHAR) +
-            ' Second';
-
-        PRINT '================================';
-
-    END TRY
-
-    BEGIN CATCH
-
-        PRINT '=======================================';
-        PRINT 'Error Occured During Loading Bronze Layer';
-
-        PRINT 'Error Message ' +
-            CAST(ERROR_NUMBER() AS NVARCHAR);
-
-        PRINT 'Error Message ' +
-            CAST(ERROR_STATE() AS NVARCHAR);
-
-        PRINT 'Error Message ' +
-            ERROR_MESSAGE();
-
-        PRINT('=======================================');
-
-    END CATCH
-
-END;
-
-
+-- ============================================================
+-- CRM SOURCE TABLES
+-- ============================================================
+
+-- ------------------------------------------------------------
+-- 1. CRM Customer Information
+-- ------------------------------------------------------------
+
+-- Drop the table if it already exists
+IF OBJECT_ID('bronze.crm_cust_info', 'U') IS NOT NULL
+    DROP TABLE bronze.crm_cust_info;
+
+-- Create CRM Customer Information Table
+CREATE TABLE bronze.crm_cust_info (
+    cst_id              INT,
+    cst_key             NVARCHAR(50),
+    cst_firstname       NVARCHAR(50),
+    cst_lastname        NVARCHAR(50),
+    cst_marital_status  NVARCHAR(50),
+    cst_gndr            NVARCHAR(50),
+    cst_create_date     DATE
+);
+
+
+-- ------------------------------------------------------------
+-- 2. CRM Product Information
+-- ------------------------------------------------------------
+
+-- Drop the table if it already exists
+IF OBJECT_ID('bronze.crm_prd_info', 'U') IS NOT NULL
+    DROP TABLE bronze.crm_prd_info;
+
+-- Create CRM Product Information Table
+CREATE TABLE bronze.crm_prd_info (
+    prd_id       INT,
+    prd_key      NVARCHAR(50),
+    prd_nm       NVARCHAR(50),
+    prd_cost     NVARCHAR(50),
+    prd_line     NVARCHAR(50),
+    prd_start_dt DATE,
+    prd_end_dt   DATE
+);
+
+
+-- ------------------------------------------------------------
+-- 3. CRM Sales Details
+-- ------------------------------------------------------------
+
+-- Drop the table if it already exists
+IF OBJECT_ID('bronze.crm_sales_details', 'U') IS NOT NULL
+    DROP TABLE bronze.crm_sales_details;
+
+-- Create CRM Sales Details Table
+CREATE TABLE bronze.crm_sales_details (
+    sls_ord_num  VARCHAR(50),
+    sls_prd_key  VARCHAR(50),
+    sls_cust_id  INT,
+    sls_order_dt INT,
+    sls_ship_dt  INT,
+    sls_due_dt   INT,
+    sls_sales    INT,
+    sls_quantity INT,
+    sls_price    INT
+);
+
+
+-- ============================================================
+-- ERP SOURCE TABLES
+-- ============================================================
+
+-- ------------------------------------------------------------
+-- 4. ERP Customer Data
+-- ------------------------------------------------------------
+
+-- Drop the table if it already exists
+IF OBJECT_ID('bronze.erp_CUST_AZ12', 'U') IS NOT NULL
+    DROP TABLE bronze.erp_CUST_AZ12;
+
+-- Create ERP Customer Data Table
+CREATE TABLE bronze.erp_CUST_AZ12 (
+    CID   NVARCHAR(50),
+    BDATE DATE,
+    GEN   NVARCHAR(50)
+);
+
+
+-- ------------------------------------------------------------
+-- 5. ERP Location Data
+-- ------------------------------------------------------------
+
+-- Drop the table if it already exists
+IF OBJECT_ID('bronze.erp_LOC_A101', 'U') IS NOT NULL
+    DROP TABLE bronze.erp_LOC_A101;
+
+-- Create ERP Location Data Table
+CREATE TABLE bronze.erp_LOC_A101 (
+    CID   NVARCHAR(50),
+    CNTRY NVARCHAR(50)
+);
+
+
+-- ------------------------------------------------------------
+-- 6. ERP Product Category Data
+-- ------------------------------------------------------------
+
+-- Drop the table if it already exists
+IF OBJECT_ID('bronze.erp_PX_CAT_G1V2', 'U') IS NOT NULL
+    DROP TABLE bronze.erp_PX_CAT_G1V2;
+
+-- Create ERP Product Category Data Table
+CREATE TABLE bronze.erp_PX_CAT_G1V2 (
+    ID          VARCHAR(50),
+    CAT         VARCHAR(50),
+    SUBCAT      VARCHAR(50),
+    MAINTENANCE VARCHAR(10)
+);
