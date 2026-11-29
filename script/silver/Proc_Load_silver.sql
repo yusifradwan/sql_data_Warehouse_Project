@@ -54,79 +54,64 @@ BEGIN TRY
     WHERE flag_last = 1;
 
 
-    /* ============================================
+/* ============================================
        2. CRM PRODUCT DETAILS
-    ============================================ */
+============================================ */
 
-    PRINT '>> Truncating Table: silver.crm_prd_info';
-    TRUNCATE TABLE silver.crm_prd_info;
+PRINT '>> Truncating Table: silver.crm_prd_info';
+TRUNCATE TABLE silver.crm_prd_info;
 
-    PRINT '>> Inserting Data Into: silver.crm_prd_info';
+PRINT '>> Inserting Data Into: silver.crm_prd_info';
 
-    ;WITH ProductData AS (
-        SELECT
-            prd_id,
-            prd_key,
-            prd_nm,
-            prd_cost,
-            prd_line,
+INSERT INTO silver.crm_prd_info (
+    prd_id,
+    cat_id,
+    prd_key,
+    prd_nm,
+    prd_cost,
+    prd_line,
+    prd_start_dt,
+    prd_end_dt
+)
 
-            TRY_CONVERT(
-                DATE,
-                CONVERT(VARCHAR(8), prd_start_dt),
-                112
-            ) AS prd_start_date
+SELECT
+    prd_id,
 
-        FROM bronze.crm_prd_info
-    )
+    REPLACE(
+        SUBSTRING(prd_key, 1, 5),
+        '-', '_'
+    ) AS cat_id,
 
-    INSERT INTO silver.crm_prd_info (
-        prd_id,
-        cat_id,
-        prd_key,
-        prd_nm,
-        prd_cost,
-        prd_line,
-        prd_start_dt,
-        prd_end_dt
-    )
+    SUBSTRING(
+        prd_key, 7, LEN(prd_key)
+    ) AS prd_key,
 
-    SELECT
-        prd_id,
+    prd_nm,
 
-        REPLACE(
-            SUBSTRING(prd_key, 1, 5),
-            '-', '_'
-        ) AS cat_id,
+    ISNULL(prd_cost, 0) AS prd_cost,
 
-        SUBSTRING(
-            prd_key, 7, LEN(prd_key)
-        ) AS prd_key,
+    CASE
+        WHEN UPPER(TRIM(prd_line)) = 'M' THEN 'Mountain'
+        WHEN UPPER(TRIM(prd_line)) = 'R' THEN 'Road'
+        WHEN UPPER(TRIM(prd_line)) = 'S' THEN 'Other Sales'
+        WHEN UPPER(TRIM(prd_line)) = 'T' THEN 'Touring'
+        ELSE 'n/a'
+    END AS prd_line,
 
-        prd_nm,
+    prd_start_dt,
 
-        ISNULL(prd_cost, 0) AS prd_cost,
+    DATEADD(
+        DAY,
+        -1,
+        LEAD(prd_start_dt) OVER (
+            PARTITION BY prd_key
+            ORDER BY prd_start_dt
+        )
+    ) AS prd_end_dt
 
-        CASE
-            WHEN UPPER(TRIM(prd_line)) = 'M' THEN 'Mountain'
-            WHEN UPPER(TRIM(prd_line)) = 'R' THEN 'Road'
-            WHEN UPPER(TRIM(prd_line)) = 'S' THEN 'Other Sales'
-            WHEN UPPER(TRIM(prd_line)) = 'T' THEN 'Touring'
-            ELSE 'n/a'
-        END AS prd_line,
+FROM bronze.crm_prd_info;
 
-        prd_start_date,
 
-        DATEADD(
-            DAY,
-            -1,
-            LEAD(prd_start_date) OVER (
-                PARTITION BY prd_key
-                ORDER BY prd_start_date
-            )
-        ) AS prd_end_dt
-
-    FROM ProductData;
 
 
     /* ============================================
@@ -330,3 +315,19 @@ BEGIN CATCH
 
 END CATCH;
 END
+
+
+
+
+
+
+
+
+
+
+SELECT
+    COLUMN_NAME,
+    DATA_TYPE
+FROM INFORMATION_SCHEMA.COLUMNS
+WHERE TABLE_SCHEMA = 'silver'
+  AND TABLE_NAME = 'crm_prd_info';
